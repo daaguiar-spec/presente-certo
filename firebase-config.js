@@ -2,7 +2,9 @@
 // Estes dados não são secretos: a proteção vem das regras do arquivo firestore.rules.
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyDqb-am7CUgvOIIRnR8wFN6cKVrKc1ZUzs",
-  authDomain: "presentecerto-e3938.firebaseapp.com",
+  // o login com Google passa pelo nosso próprio endereço (vercel.json repassa /__/auth para o Firebase).
+  // Assim funciona no navegador do WhatsApp e do Instagram no iPhone.
+  authDomain: location.hostname === "presente-certo-zeta.vercel.app" ? "presente-certo-zeta.vercel.app" : "presentecerto-e3938.firebaseapp.com",
   projectId: "presentecerto-e3938",
   storageBucket: "presentecerto-e3938.firebasestorage.app",
   messagingSenderId: "994864000919",
