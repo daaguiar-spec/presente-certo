@@ -756,6 +756,17 @@ ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;f
 .pf-gift:has(.inline-form),.pf-gift:has(.status .msg){flex-basis:min(82%,300px)}
 .pf-gimg{position:relative;height:110px;border-radius:12px;background:var(--sunk);display:flex;align-items:center;justify-content:center;font-size:50px;overflow:hidden;margin-bottom:4px}
 .pf-gimg img{width:100%;height:100%;object-fit:cover}
+.seu-jeito{margin:12px 0;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.seu-jeito>b{display:block;font-size:16px}.seu-jeito>small{display:block;color:var(--muted);font-size:13.5px;margin:2px 0 12px}
+.sj-ops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sj-op{display:block;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:14px 12px;font:inherit;cursor:pointer}
+.sj-op:hover,.sj-op:focus-visible{border-color:var(--accent)}
+.sj-op .oc-ic{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:8px}
+.sj-op b{display:block;font-size:14.5px;color:var(--accent);line-height:1.25}.sj-op small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:3px}
+.of-abas{display:flex;gap:6px;margin:4px 0 2px}.of-aba{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:9px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.of-aba[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.of-campos{display:flex;flex-direction:column;gap:12px}.of-campos .of-link{order:3}.of-campos.modo-link .of-link{order:-1}
+.chip.chip-outro{border:2px dashed var(--accent);color:var(--accent);font-weight:700;background:transparent}
 .outro-cta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:12px 0;padding:14px;border-radius:16px;border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--fg);font:inherit;cursor:pointer}
 .outro-cta .oc-ic{width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
 .outro-cta b{display:block;font-size:16px;color:var(--accent)}.outro-cta small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
@@ -3980,25 +3991,30 @@ function listEditor(key,title,hint,ph,cls){
      <div class="item-actions"><button class="link" data-act="editItem" data-key="${key}" data-id="${esc(w.id)}">Editar</button><button class="link alt" data-act="foto" data-item="${esc(w.id)}">${f||imgLoja(w.img)?'Trocar foto':'Adicionar foto'}</button>${f?`<button class="link alt" data-act="delFoto" data-item="${esc(w.id)}">Tirar foto</button>`:imgLoja(w.img)?`<button class="link alt" data-act="imgLojaTirar" data-key="${key}" data-i="${i}">Tirar foto</button>`:''}<button class="link item-del" data-act="del" data-key="${key}" data-i="${i}" aria-label="Remover ${esc(w.t)}">Remover</button></div></div>
      <div class="item-ordem"><button class="icon-btn" data-act="up" data-key="${key}" data-i="${i}" aria-label="Subir" ${i===0?'disabled':''}>↑</button><button class="icon-btn" data-act="down" data-key="${key}" data-i="${i}" aria-label="Descer" ${i===items.length-1?'disabled':''}>↓</button></div></div>`}).join('')||'<div class="muted">Nada na lista ainda.</div>'}</div>
    ${items.length>=10?'<div class="notice">Sua lista chegou a 10 itens. Remova um para adicionar outro.</div>':''}
-   ${items.length<10?(form&&form.type==='outro'&&form.key===key?`<div class="inline-form"><b>Outro item</b>
-   <label class="f">Link do produto (opcional)<input id="${key}L" type="url" inputmode="url" autocapitalize="off" autocomplete="off" data-lerlink="${key}" placeholder="Cole aqui o link da loja" value="${esc((form.lido&&form.lido.link)||'')}"></label>
-   <div id="${key}LS" ${form.lido?'':'hidden'}>${lidoHtml(key)}</div>
-   <div class="grid2"><label class="f">Item<input id="${key}T" placeholder="${ph}" value="${esc(form.autoT||'')}"></label><label class="f">Faixa de preço<select id="${key}P"><option value="">—</option>${FAIXAS.map(f=>`<option>${f}</option>`).join('')}</select></label></div>
+   ${items.length<10?(form&&form.type==='outro'&&form.key===key?`<div class="inline-form" id="of-${key}"><b>Novo presente</b>
+   <div class="of-abas" role="group" aria-label="Como adicionar"><button class="of-aba" data-act="outroModo" data-key="${key}" data-modo="escrever" aria-pressed="${form.modo!=='link'}">✏️ Escrever</button><button class="of-aba" data-act="outroModo" data-key="${key}" data-modo="link" aria-pressed="${form.modo==='link'}">🔗 Colar link</button></div>
+   <div class="of-campos ${form.modo==='link'?'modo-link':''}" id="ofc-${key}">
+   <div class="of-link"><label class="f"><span class="of-ll">${form.modo==='link'?'Link do produto':'Link de uma loja (opcional)'}</span><input id="${key}L" type="url" inputmode="url" autocapitalize="off" autocomplete="off" data-lerlink="${key}" placeholder="${form.modo==='link'?'Cole aqui o link da loja':'Se tiver, cole aqui'}" value="${esc((form.lido&&form.lido.link)||'')}"></label>
+   <div id="${key}LS" ${form.lido?'':'hidden'}>${lidoHtml(key)}</div></div>
+   <div class="grid2"><label class="f">${key==='precisa'?'O que você precisa?':'O que você quer ganhar?'}<input id="${key}T" placeholder="${ph}" value="${esc(form.autoT||'')}"></label><label class="f">Faixa de preço<select id="${key}P"><option value="">—</option>${FAIXAS.map(f=>`<option>${f}</option>`).join('')}</select></label></div>
    <div class="grid2"><label class="f">Quanto você quer<select id="${key}G"><option value="">—</option>${Object.keys(GRAUS).map(g=>`<option>${g}</option>`).join('')}</select></label><label class="f">Detalhe (opcional)<input id="${key}O" placeholder="Ex.: cor preta, modelo X"></label></div>
-   <div class="row"><button class="btn small" data-act="addItem" data-key="${key}">Adicionar à lista</button><button class="link" data-act="cancel">Cancelar</button></div></div>`:`<button class="outro-cta" data-act="outro" data-key="${key}"><span class="oc-ic">🔗</span><span><b>Colar o link de um presente</b><small>De qualquer loja. O nome e a foto vêm sozinhos.</small></span><span class="oc-seta">›</span></button>`)+quickAdd(key):''}</section>`;
+   </div>
+   <div class="row"><button class="btn small" data-act="addItem" data-key="${key}">Adicionar à lista</button><button class="link" data-act="cancel">Cancelar</button></div></div>`:`<div class="seu-jeito"><b>Adicionar do seu jeito</b><small>Escreva o que ${key==='precisa'?'precisa':'quer ganhar'} ou cole o link de qualquer loja.</small>
+   <div class="sj-ops"><button class="sj-op" data-act="outro" data-key="${key}" data-modo="escrever"><span class="oc-ic">✏️</span><b>Escrever um presente</b><small>Ex.: perfume floral, camisa do time</small></button>
+   <button class="sj-op" data-act="outro" data-key="${key}" data-modo="link"><span class="oc-ic">🔗</span><b>Colar link de loja</b><small>O nome e a foto vêm sozinhos</small></button></div></div>`)+quickAdd(key):''}</section>`;
 }
 function quickAdd(key){
   const cats=key==='precisa'?CAT_PRECISA:CAT_DESEJOS;const q=quickSel[key]||{};
   const ja=new Set((draft[key]||[]).map(w=>String(w.base||w.t).toLowerCase()));
   const sel=q.sel||[];const az=(a,b)=>a.localeCompare(b,'pt-BR');const nomeIt=it=>Array.isArray(it)?it[0]:it;
-  let h=`<div class="inline-form" style="gap:10px" id="qa-${key}"><div class="flabel">Adicionar presentes: escolha a categoria</div>
+  let h=`<div class="inline-form" style="gap:10px" id="qa-${key}"><div class="flabel">Ou escolha pela categoria</div>
    <div class="chips">${Object.keys(cats).sort(az).map(c=>`<button class="chip" data-act="qCat" data-key="${key}" data-v="${esc(c)}" aria-pressed="${q.cat===c}">${esc(c)}</button>`).join('')}</div>`;
   if(q.cat&&cats[q.cat]){
     h+=patrocinioCategoria(q.cat);
     h+=`<div class="flabel">Faixa de preço (opcional)</div><div class="chips">${FAIXAS.map(f=>`<button class="chip style" data-act="qPreco" data-key="${key}" data-v="${esc(f)}" aria-pressed="${q.preco===f}">${esc(f)}</button>`).join('')}</div>`;
     if(key!=='precisa')h+=`<div class="flabel">Quanto você quer (opcional)</div><div class="chips">${Object.keys(GRAUS).map(g=>`<button class="chip style" data-act="qGrau" data-key="${key}" data-v="${esc(g)}" aria-pressed="${q.grau===g}">${esc(g)}</button>`).join('')}</div>`;
     const livres=Math.max(0,10-(draft[key]||[]).length);
-    h+=`<div class="flabel" id="qa-itens-${key}">${esc(q.cat)}: toque nos presentes que você quer</div><div class="chips">${[...cats[q.cat]].sort((a,b)=>az(nomeIt(a),nomeIt(b))).map(it=>{const n=nomeIt(it);const ja1=ja.has(n.toLowerCase()),on=sel.includes(n);return `<button class="chip ${on?'style':''}" data-act="qItem" data-key="${key}" data-v="${esc(n)}" ${ja1?'disabled aria-pressed="true"':`aria-pressed="${on}"`}>${ja1?'✓ ':on?'✓ ':'+ '}${esc(n)}${ja1?' (na lista)':''}</button>`}).join('')}</div>
+    h+=`<div class="flabel" id="qa-itens-${key}">${esc(q.cat)}: toque nos presentes que você quer</div><div class="chips">${[...cats[q.cat]].sort((a,b)=>az(nomeIt(a),nomeIt(b))).map(it=>{const n=nomeIt(it);const ja1=ja.has(n.toLowerCase()),on=sel.includes(n);return `<button class="chip ${on?'style':''}" data-act="qItem" data-key="${key}" data-v="${esc(n)}" ${ja1?'disabled aria-pressed="true"':`aria-pressed="${on}"`}>${ja1?'✓ ':on?'✓ ':'+ '}${esc(n)}${ja1?' (na lista)':''}</button>`}).join('')}<button class="chip chip-outro" data-act="outro" data-key="${key}" data-modo="escrever">✏️ Outro: escrever o meu</button></div>
      <div class="qa-add"><button class="btn" data-act="qAdd" data-key="${key}" ${sel.length?'':'disabled'}>${sel.length?`Adicionar ${sel.length} ${sel.length===1?'presente':'presentes'} à lista`:'Escolha um ou mais presentes'}</button>${sel.length?`<button class="link" data-act="qLimpar" data-key="${key}">Limpar</button>`:''}</div>
      ${sel.length>livres?`<span class="small" style="color:var(--warn)">Sua lista tem espaço para mais ${livres} ${livres===1?'item':'itens'}.</span>`:''}`;
   }
@@ -4352,7 +4368,14 @@ app.addEventListener('click',async e=>{
     case 'qPreco': {const q=quickSel[ds.key]||{};quickSel[ds.key]={...q,preco:q.preco===ds.v?'':ds.v};keep(renderMine);break}
     case 'qGrau': {const q=quickSel[ds.key]||{};quickSel[ds.key]={...q,grau:q.grau===ds.v?'':ds.v};keep(renderMine);break}
     case 'qItem': quickItem(ds.key,ds.v);break;
-    case 'outro': form={type:'outro',key:ds.key};lerLinkUlt='';keep(renderMine);setTimeout(()=>app.querySelector('#'+ds.key+'T')?.focus(),0);break;
+    case 'outro': {const modo=ds.modo==='link'?'link':'escrever';form={type:'outro',key:ds.key,modo};lerLinkUlt='';keep(renderMine);
+      setTimeout(()=>{const fo=app.querySelector('#of-'+ds.key);if(fo)fo.scrollIntoView({block:'center',behavior:'smooth'});app.querySelector('#'+ds.key+(modo==='link'?'L':'T'))?.focus({preventScroll:true})},0);break}
+    case 'outroModo': {if(!form||form.type!=='outro')break;const modo=ds.modo==='link'?'link':'escrever';form.modo=modo;const k=ds.key;
+      const c=app.querySelector('#ofc-'+k);if(c)c.classList.toggle('modo-link',modo==='link');
+      app.querySelectorAll('#of-'+k+' .of-aba').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===modo)));
+      const ll=app.querySelector('#of-'+k+' .of-ll');if(ll)ll.textContent=modo==='link'?'Link do produto':'Link de uma loja (opcional)';
+      const li=app.querySelector('#'+k+'L');if(li)li.placeholder=modo==='link'?'Cole aqui o link da loja':'Se tiver, cole aqui';
+      app.querySelector('#'+k+(modo==='link'?'L':'T'))?.focus();break}
     case 'admListaDias': admListaDias=+ds.v;admListaAberta=true;keep(render);break;
     case 'addTag': addTag(ds.key,app.querySelector('#add-'+ds.key));break;
     case 'addMarca': addMarca(ds.g,app.querySelector('#mo'+ds.i));break;
