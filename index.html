@@ -228,6 +228,8 @@ button.chip{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:9;max-width:calc(100% - 32px);text-align:center}
 .notice{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:12px 14px;font-size:14px}
 .back{background:none;border:0;color:var(--accent);font:600 14px var(--body);cursor:pointer;padding:0;align-self:flex-start}
+.foto-in{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+label.link,label.btn,label.pf-capa-btn{cursor:pointer;-webkit-user-select:none;user-select:none}
 .autost{flex:1;min-width:0;text-align:center;font-size:13px;font-weight:700;line-height:1.25;padding:0 6px}.autost.ok{color:var(--ribbon)}.autost.sv{color:var(--muted)}.autost.er{color:var(--warn)}
 .as-spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);vertical-align:-1px;margin-right:5px;animation:llgira .8s linear infinite}
 .savebar{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--bg);padding-block:10px;z-index:3}
@@ -875,7 +877,7 @@ ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;f
     <p class="lede">Cada pessoa monta sua ficha de presentes: tamanhos, cores, estilo, a lista de desejos e o que está precisando com urgência. Você segue amigos e família e consulta a ficha deles perto das datas especiais.</p>
   </div>
 </main>
-<input type="file" id="fotoInput" accept="image/*" hidden>
+<input type="file" id="fotoInput" accept="image/*" class="foto-in" tabindex="-1" aria-hidden="true">
 <input type="file" id="fotoPerfilInput" accept="image/*" hidden>
 
 <nav class="tabs" aria-label="Seções"><div class="tabs-in" role="tablist">
@@ -1973,7 +1975,7 @@ function renderPerson(id,aba){
   const sec=(ic,t,body,cls)=>{const n=self?passoDe(t):null;return `<section class="pf-sec ${cls||''}"><h3 class="pf-h"><span aria-hidden="true">${ic}</span>${t}${n!==null?`<button class="pf-editar" data-act="editarPasso" data-i="${n}" aria-label="Editar ${esc(t)}">✏️ Editar</button>`:''}</h3>${body}</section>`};
   const fundo=fotoOf(id,'_capa');
   const headSty=fundo?`style="--capa:url(&quot;${esc(fundo)}&quot;)"`:capa;
-  const capaBtns=self?`<div class="pf-capa-btns">${fundo?'<button class="pf-capa-btn" data-act="capaTirar" aria-label="Remover foto de fundo">✕</button>':''}<button class="pf-capa-btn" data-act="capaFoto">📷 ${fundo?'Trocar fundo':'Foto de fundo'}</button></div>`:'';
+  const capaBtns=self?`<div class="pf-capa-btns">${fundo?'<button class="pf-capa-btn" data-act="capaTirar" aria-label="Remover foto de fundo">✕</button>':''}<label class="pf-capa-btn" for="fotoInput" role="button" tabindex="0" data-act="capaFoto">📷 ${fundo?'Trocar fundo':'Foto de fundo'}</label></div>`:'';
   h+=pfHeadHtml(id,p,self);if(!self)cabRegistrarVisita(id);
   h+=`<div class="pf-body">`;
   if(self){
@@ -2527,7 +2529,7 @@ function pfHeadHtml(id,p,self,opt){
   else if(fundo){cls+=' com-foto';sty=`--capa:url(&quot;${esc(fundo)}&quot;)`}
   else if(capa){cls+=capaEsc?' escura':' clara';sty=capa}
   if(cab&&cab.nome)cls+=' cab-nome-'+cab.nome;
-  const btns=self&&!opt.preview?`<div class="pf-capa-btns">${!tema&&fundo?'<button class="pf-capa-btn" data-act="capaTirar" aria-label="Remover foto de fundo">✕</button>':''}${tema?'':`<button class="pf-capa-btn" data-act="capaFoto">📷 ${fundo?'Trocar fundo':'Foto de fundo'}</button>`}<button class="pf-capa-btn cab-btn" data-act="cabAbrir">🎨 Personalizar</button></div>`:'';
+  const btns=self&&!opt.preview?`<div class="pf-capa-btns">${!tema&&fundo?'<button class="pf-capa-btn" data-act="capaTirar" aria-label="Remover foto de fundo">✕</button>':''}${tema?'':`<label class="pf-capa-btn" for="fotoInput" role="button" tabindex="0" data-act="capaFoto">📷 ${fundo?'Trocar fundo':'Foto de fundo'}</label>`}<button class="pf-capa-btn cab-btn" data-act="cabAbrir">🎨 Personalizar</button></div>`:'';
   if(btns)cls+=' tem-btns';
   const fx=tema&&tema.fx?`<span class="cab-fx ${tema.fx}" aria-hidden="true"></span>`:'';
   const ades=cab&&cab.ades.length?cab.ades.map((a,i)=>`<span class="cab-stk s${i}" aria-hidden="true">${a}</span>`).join(''):'';const temAdes=!!ades;
@@ -3502,7 +3504,7 @@ function evPremiumPainel(e){
 function evPremiumDono(e){
   const itens=e.itens||[],esc2=itens.filter(i=>evMarc[i.id]).length,pct=itens.length?Math.round(esc2/itens.length*100):0,l=evLink(evAberto);
   const foto=fotoOf(e.dono,evFotoKey(evAberto));
-  let h=`<section class="panel"><div class="row between"><b>📷 Foto de capa</b><span class="plus-badge">Premium</span></div><span class="small" style="color:var(--muted)">Aparece no topo da lista para os convidados.</span><div class="row"><button class="btn small" data-ev="capa">${foto?'Trocar foto':'Escolher foto'}</button>${foto?'<button class="link" data-ev="capaTirar">Remover</button>':''}</div></section>`;
+  let h=`<section class="panel"><div class="row between"><b>📷 Foto de capa</b><span class="plus-badge">Premium</span></div><span class="small" style="color:var(--muted)">Aparece no topo da lista para os convidados.</span><div class="row"><label class="btn small" for="fotoInput" role="button" tabindex="0" data-ev="capa">${foto?'Trocar foto':'Escolher foto'}</label>${foto?'<button class="link" data-ev="capaTirar">Remover</button>':''}</div></section>`;
   h+=`<section class="panel"><b>📊 Como está a lista</b><div class="ev-stats"><div><b>${evVisitas===null?'…':evVisitas}</b><span>${evVisitas===1?'visita':'visitas'}</span></div><div><b>${esc2}</b><span>de ${itens.length} itens</span></div><div><b>${pct}%</b><span>escolhidos</span></div></div><div class="ev-barra"><i style="width:${pct}%"></i></div><span class="small" style="color:var(--muted)">Visitas contam cada convidado uma vez.</span></section>`;
   h+=`<section class="panel"><b>🎁 Quem deu o quê</b>`;
   if(!evQuem)h+=`<span class="small" style="color:var(--muted)">Fica liberado no dia do evento, para você agradecer cada pessoa.</span><div class="row"><button class="btn small ghost" data-ev="quem">Ver quem deu o quê</button></div>`;
@@ -3644,7 +3646,7 @@ app.addEventListener('click',async ev=>{
     case 'quem': {evQuem={carregando:true};keep(render);try{const {r,j}=await evApi({id:evAberto,acao:'quem'});evQuem=r.ok&&j.ok?j:null;if(!evQuem)toast('Não foi possível carregar agora.');
       if(evQuem&&evQuem.liberado){try{const s=await db.doc(`data/users/${myId}/agradecidos`).get();evAgrad=s.exists?(s.data().ev||{}):{}}catch(e){}}}catch(e){evQuem=null;toast('Sem conexão.')}keep(render);break}
     case 'agradeci': {const l=[...new Set([...(evAgrad[evAberto]||[]),ds.id])];evAgrad={...evAgrad,[evAberto]:l};db.doc(`data/users/${myId}/agradecidos`).set({ev:evAgrad}).catch(()=>{});setTimeout(()=>keep(render),400);break}
-    case 'capa': fotoTarget=evFotoKey(evAberto);document.getElementById('fotoInput').click();break;
+    case 'capa': fotoTarget=evFotoKey(evAberto);abrirFoto(ev);break;
     case 'capaTirar': {const k=evFotoKey(evAberto);const m={...(fotos[myId]||{})};delete m[k];fotos[myId]=m;keep(render);db.doc(`fotos/${myId}/itens/${k}`).delete().then(()=>toast('Foto retirada')).catch(()=>toast(failMsg));break}
     case 'qrBaixar': {const box=app.querySelector('.ev-qr-box');const c=box&&box.querySelector('canvas'),im=box&&box.querySelector('img');const url=c?c.toDataURL('image/png'):im&&im.src;
       if(!url){toast('QR Code ainda carregando');break}const a=document.createElement('a');a.href=url;a.download='qrcode-lista.png';document.body.appendChild(a);a.click();a.remove();break}
@@ -3824,7 +3826,7 @@ function empPainelRH(e){
      <label class="f">Setores (separados por vírgula)<input id="emSetores" maxlength="300" value="${esc((e.setores||[]).join(', '))}" placeholder="Ex.: Financeiro, Vendas, RH"></label>
      <label class="check"><input type="checkbox" id="emPorSetor" ${e.porSetor?'checked':''} ${e.plano==='grande'?'':'disabled'}><span>Cada setor sorteia entre si</span></label>
      <div class="row"><button class="btn small ghost" data-emp="salvarSetores">Salvar setores</button></div></section>`;
-    h+=`<section class="panel"><b>🏷️ Logo da empresa</b><div class="row"><button class="btn small ghost" data-emp="logo">${fotoOf(e.dono,empLogoKey(empAberto))?'Trocar logo':'Enviar logo'}</button></div></section>`;
+    h+=`<section class="panel"><b>🏷️ Logo da empresa</b><div class="row"><label class="btn small ghost" for="fotoInput" role="button" tabindex="0" data-emp="logo">${fotoOf(e.dono,empLogoKey(empAberto))?'Trocar logo':'Enviar logo'}</label></div></section>`;
     h+=`<section class="panel hl"><b>🎲 Sorteio</b><span class="small">${e.pago||isOwner?`Quando todos tiverem confirmado, faça o sorteio. Depois dele, ninguém entra nem muda a ficha.`:`Até aqui foi tudo grátis. Para sortear, escolha um plano no quadro amarelo acima (a partir de ${EMP_PLANOS.pequeno.preco}, pagamento único).`}</span><div class="row"><button class="btn" data-emp="sortear" ${e.pago||isOwner?'':'disabled'}>${e.pago||isOwner?'Fazer o sorteio agora':'🔒 Sorteio liberado após o plano'}</button></div></section>`;
   }
   // RH também participa?
@@ -3872,7 +3874,7 @@ app.addEventListener('click',async ev=>{
     case 'tirarRegra': {const rg=[...(empDoc.regras||[])];rg.splice(+ds.i,1);db.doc('empresas/'+empAberto).update({regras:rg}).catch(()=>toast(failMsg));break}
     case 'salvarSetores': {const st=[...new Set(val('emSetores').split(',').map(x=>x.trim()).filter(Boolean))].slice(0,30);const ps=!!app.querySelector('#emPorSetor')?.checked;
       db.doc('empresas/'+empAberto).update({setores:st,porSetor:ps&&empDoc.plano==='grande'}).then(()=>toast('Setores salvos')).catch(()=>toast(failMsg));break}
-    case 'logo': fotoTarget=empLogoKey(empAberto);document.getElementById('fotoInput').click();break;
+    case 'logo': fotoTarget=empLogoKey(empAberto);abrirFoto(ev);break;
     case 'salvarFicha': {const nome=val('epNome');if(!nome){toast('Escreva seu nome');break}
       const ideias=[0,1,2].map(i=>val('epId'+i).slice(0,80)).filter(Boolean);if(!ideias.length){toast('Coloque pelo menos 1 ideia de presente');break}
       const novo=!empParts[myId];
@@ -3990,7 +3992,7 @@ function listEditor(key,title,hint,ph,cls){
        <label class="f">Link<input id="eL" type="url" value="${esc(w.link)}" placeholder="https://"></label>
        <div class="row"><button class="btn small" data-act="saveEdit" data-key="${key}" data-i="${i}">Salvar alteração</button><button class="link" data-act="cancel">Cancelar</button></div></div></div>`;
      return `<div class="wish-item" data-wid="${esc(w.id)}"><span class="n">${i+1}</span><div style="min-width:0"><div class="t">${esc(w.t)}${grauTag(w.grau)}</div>${w.preco||w.obs?`<div class="s">${esc([w.preco,w.obs].filter(Boolean).join(' · '))}</div>`:''}${safeLink(w.link)?`<div class="s">${esc(w.link)}</div>`:''}${f?`<img class="thumb sm" src="${esc(f)}" alt="">`:imgLoja(w.img)?`<img class="thumb sm loja" src="${esc(imgLoja(w.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
-     <div class="item-actions"><button class="link" data-act="editItem" data-key="${key}" data-id="${esc(w.id)}">Editar</button><button class="link alt" data-act="foto" data-item="${esc(w.id)}">${f||imgLoja(w.img)?'Trocar foto':'Adicionar foto'}</button>${f?`<button class="link alt" data-act="delFoto" data-item="${esc(w.id)}">Tirar foto</button>`:imgLoja(w.img)?`<button class="link alt" data-act="imgLojaTirar" data-key="${key}" data-i="${i}">Tirar foto</button>`:''}<button class="link item-del" data-act="del" data-key="${key}" data-i="${i}" aria-label="Remover ${esc(w.t)}">Remover</button></div></div>
+     <div class="item-actions"><button class="link" data-act="editItem" data-key="${key}" data-id="${esc(w.id)}">Editar</button><label class="link alt" for="fotoInput" role="button" tabindex="0" data-act="foto" data-item="${esc(w.id)}">${f||imgLoja(w.img)?'Trocar foto':'Adicionar foto'}</label>${f?`<button class="link alt" data-act="delFoto" data-item="${esc(w.id)}">Tirar foto</button>`:imgLoja(w.img)?`<button class="link alt" data-act="imgLojaTirar" data-key="${key}" data-i="${i}">Tirar foto</button>`:''}<button class="link item-del" data-act="del" data-key="${key}" data-i="${i}" aria-label="Remover ${esc(w.t)}">Remover</button></div></div>
      <div class="item-ordem"><button class="icon-btn" data-act="up" data-key="${key}" data-i="${i}" aria-label="Subir" ${i===0?'disabled':''}>↑</button><button class="icon-btn" data-act="down" data-key="${key}" data-i="${i}" aria-label="Descer" ${i===items.length-1?'disabled':''}>↓</button></div></div>`}).join('')||'<div class="muted">Nada na lista ainda.</div>'}</div>
    ${items.length>=10?'<div class="notice">Sua lista chegou a 10 itens. Remova um para adicionar outro.</div>':''}
    ${items.length<10?(form&&form.type==='outro'&&form.key===key?`<div class="inline-form" id="of-${key}"><b>Novo presente</b>
@@ -4284,6 +4286,9 @@ async function saveMine(){
 }
 
 /* ---------- fotos ---------- */
+// O botão de foto é um <label for="fotoInput">: o próprio navegador abre a galeria (no Android o clique por código às vezes não abre).
+function abrirFoto(evt){const t=evt&&evt.target&&evt.target.closest&&evt.target.closest('label[for="fotoInput"]');if(t)return;document.getElementById('fotoInput').click()}
+app.addEventListener('keydown',ev=>{const t=ev.target;if(t&&t.matches&&t.matches('label[for="fotoInput"]')&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();t.click()}});
 function compress(file,max,lim){max=max||480;lim=lim||120000;return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{let w=img.width,h=img.height;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);let q=.75,out=c.toDataURL('image/jpeg',q);while(out.length>lim&&q>.35){q-=.1;out=c.toDataURL('image/jpeg',q)}res(out)};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
 document.getElementById('fotoInput').addEventListener('change',async e=>{
   const file=e.target.files[0];e.target.value='';if(!file||!fotoTarget)return;
@@ -4509,8 +4514,8 @@ app.addEventListener('click',async e=>{
       const cur=(agrad[myId]?.lista)||[];const lista=[...cur,...givers.map(g=>({id:uid(),para:g,item:ds.item,itemNome:r?r.t:'',texto:texto.slice(0,300),data:new Date().toISOString()}))].slice(-200);
       const was=agrad[myId];agrad[myId]={lista};form=null;keep(render);
       db.doc('agradecimentos/'+myId).set({lista}).then(()=>toast('Agradecimento enviado')).catch(()=>{agrad[myId]=was;keep(render);toast(failMsg)});break}
-    case 'foto': fotoTarget=ds.item;document.getElementById('fotoInput').click();break;
-    case 'capaFoto': fotoTarget='_capa';document.getElementById('fotoInput').click();break;
+    case 'foto': fotoTarget=ds.item;abrirFoto(e);break;
+    case 'capaFoto': fotoTarget='_capa';abrirFoto(e);break;
     case 'capaTirar': {const m={...(fotos[myId]||{})};delete m._capa;fotos[myId]=m;keep(render);db.doc(`fotos/${myId}/itens/_capa`).delete().then(()=>toast('Foto de fundo retirada')).catch(()=>toast(failMsg));break}
     case 'lidoSemFoto': if(form&&form.lido){form.lido.img='';renderLido(ds.key)}break;
     case 'imgLojaTirar': {const it=draft[ds.key]&&draft[ds.key][+ds.i];if(it){delete it.img;dirty=true;keep(renderMine);toast('Foto retirada ✓')}break}
