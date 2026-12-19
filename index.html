@@ -228,6 +228,18 @@ button.chip{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:9;max-width:calc(100% - 32px);text-align:center}
 .notice{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:12px 14px;font-size:14px}
 .back{background:none;border:0;color:var(--accent);font:600 14px var(--body);cursor:pointer;padding:0;align-self:flex-start}
+.zoom-ov{position:fixed;inset:0;z-index:9999;background:rgba(12,8,16,.97);display:flex;flex-direction:column;touch-action:none;animation:zfade .18s ease-out}
+@keyframes zfade{from{opacity:0}to{opacity:1}}
+.zoom-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:2}
+.zoom-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:60px 12px 12px}
+.zoom-area img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;transform-origin:center;will-change:transform;user-select:none;-webkit-user-drag:none}
+.zoom-area img.loja{background:#fff;padding:10px}
+.zoom-pe{padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));color:#fff;text-align:center}
+.zoom-pe b{display:block;font-size:18px;margin-bottom:10px}
+.zoom-pe a{display:inline-block;background:#fff;color:#2b2118;font-weight:700;text-decoration:none;border-radius:14px;padding:12px 20px}
+.zoom-dica{font-size:12.5px;opacity:.6;margin-top:10px}
+.pf-gimg img,img.thumb,.ll-prev img{cursor:zoom-in}
+@media(prefers-reduced-motion:reduce){.zoom-ov{animation:none}}
 .foto-in{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 label.link,label.btn,label.pf-capa-btn{cursor:pointer;-webkit-user-select:none;user-select:none}
 .autost{flex:1;min-width:0;text-align:center;font-size:13px;font-weight:700;line-height:1.25;padding:0 6px}.autost.ok{color:var(--ribbon)}.autost.sv{color:var(--muted)}.autost.er{color:var(--warn)}
@@ -4286,6 +4298,35 @@ async function saveMine(){
 }
 
 /* ---------- fotos ---------- */
+// Ampliar foto: tocar na foto de um presente abre em tela cheia (pinça para aproximar, toque duplo, arrastar para baixo fecha).
+function abrirZoom(img){
+  const src=img.currentSrc||img.src;if(!src)return;
+  const card=img.closest('.pf-gift,.wish-item,.ll-prev,.item,li,article')||img.parentElement;
+  const nome=(String(img.alt||'').replace(/^Foto de\s*/,'')||(card&&card.querySelector('.pf-gt,b')?.childNodes[0]?.textContent)||'').trim();
+  const a=card&&card.querySelector('a.pf-link,a[data-track="loja:link"]');
+  const ov=document.createElement('div');ov.className='zoom-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Foto ampliada');
+  ov.innerHTML=`<button class="zoom-x" aria-label="Fechar">×</button><div class="zoom-area"><img alt="" class="${img.classList.contains('loja')?'loja':''}" referrerpolicy="no-referrer"></div><div class="zoom-pe">${nome?`<b></b>`:''}${a?`<a target="_blank" rel="noopener sponsored" data-track="loja:zoom"></a>`:''}<div class="zoom-dica">Use dois dedos para aproximar · arraste para baixo para fechar</div></div>`;
+  const zi=ov.querySelector('.zoom-area img');zi.src=src;
+  if(nome)ov.querySelector('.zoom-pe b').textContent=nome;
+  if(a){const z=ov.querySelector('.zoom-pe a');z.href=a.href;z.textContent=a.textContent||'Ver na loja'}
+  document.body.appendChild(ov);const antes=document.activeElement;ov.querySelector('.zoom-x').focus();
+  let esc=1,tx=0,ty=0,pts=new Map(),d0=0,e0=1,px=0,py=0,ultToque=0,arr=0;
+  const aplica=()=>{zi.style.transform=`translate(${tx}px,${ty+arr}px) scale(${esc})`;ov.style.background=arr>0?`rgba(12,8,16,${Math.max(.3,.97-arr/400)})`:''};
+  const fechar=()=>{ov.remove();document.removeEventListener('keydown',tecla);try{antes&&antes.focus&&antes.focus({preventScroll:true})}catch(e){}};
+  const tecla=ev=>{if(ev.key==='Escape')fechar()};document.addEventListener('keydown',tecla);
+  ov.addEventListener('click',ev=>{if(ev.target.closest('.zoom-x')||(ev.target===ov||ev.target.classList.contains('zoom-area'))&&esc===1)fechar()});
+  const dist=()=>{const v=[...pts.values()];return Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)};
+  zi.addEventListener('pointerdown',ev=>{zi.setPointerCapture(ev.pointerId);pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+    if(pts.size===2){d0=dist();e0=esc}else{px=ev.clientX;py=ev.clientY;const ag=Date.now();if(ag-ultToque<300){esc=esc>1?1:2.5;tx=ty=0;aplica()}ultToque=ag}});
+  zi.addEventListener('pointermove',ev=>{if(!pts.has(ev.pointerId))return;pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+    if(pts.size===2){esc=Math.min(5,Math.max(1,e0*dist()/d0));if(esc===1){tx=ty=0}aplica();return}
+    const dx=ev.clientX-px,dy=ev.clientY-py;px=ev.clientX;py=ev.clientY;
+    if(esc>1){tx+=dx;ty+=dy}else{arr=Math.max(0,arr+dy)}aplica()});
+  const solta=ev=>{pts.delete(ev.pointerId);if(pts.size===0){if(arr>110){fechar();return}arr=0;aplica()}};
+  zi.addEventListener('pointerup',solta);zi.addEventListener('pointercancel',solta);
+  zi.addEventListener('wheel',ev=>{ev.preventDefault();esc=Math.min(5,Math.max(1,esc*(ev.deltaY<0?1.15:1/1.15)));if(esc===1)tx=ty=0;aplica()},{passive:false});
+}
+document.addEventListener('click',ev=>{const im=ev.target.closest&&ev.target.closest('.pf-gimg img,img.thumb,.ll-prev img');if(!im||im.closest('label,button,a'))return;ev.preventDefault();ev.stopPropagation();abrirZoom(im)},true);
 // O botão de foto é um <label for="fotoInput">: o próprio navegador abre a galeria (no Android o clique por código às vezes não abre).
 function abrirFoto(evt){fotoPendente(fotoTarget);const t=evt&&evt.target&&evt.target.closest&&evt.target.closest('label[for="fotoInput"]');if(t)return;document.getElementById('fotoInput').click()}
 // Diagnóstico das fotos: quando algo falha, manda um aviso automático para as Sugestões do Painel (tipo "problema"), no máximo 1 por etapa por sessão.
@@ -4318,7 +4359,7 @@ document.getElementById('fotoInput').addEventListener('change',async e=>{
   const item=fotoTarget;fotoTarget=null;fotoLimpa();toast('Enviando foto…');
   const info='Arquivo: '+(file.type||'sem tipo')+', '+Math.round((file.size||0)/1024)+' KB.';
   let img;
-  try{img=(item==='_capa'||String(item).startsWith('ev_'))?await compress(file,900,240000):await compress(file)}
+  try{img=(item==='_capa'||String(item).startsWith('ev_'))?await compress(file,900,240000):await compress(file,960,260000)}
   catch(err){toast('Não foi possível abrir esta foto. Tente outra imagem, ou tire um print dela e use o print.');fotoLog('ler_foto',info);return}
   try{await db.doc(`fotos/${myId}/itens/${item}`).set({img});fotos[myId]={...(fotos[myId]||{}),[item]:img};toast('Foto salva ✓');keep(render)}
   catch(err){toast('A foto não foi enviada. Confira a internet e tente de novo.');fotoLog('enviar',info+' Erro: '+String((err&&(err.code||err.message))||err).slice(0,120))}
